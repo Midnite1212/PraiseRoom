@@ -52,13 +52,10 @@ describe('SongReader Spotify player', () => {
       />
     );
 
-  it('loads the Spotify embed only after Listen is pressed, and removes it when pressed again', async () => {
+  it('shows the Spotify embed until Listen is pressed, and keeps it hidden on this device', async () => {
     const user = userEvent.setup();
-    renderWithTrack();
+    const { unmount } = renderWithTrack();
     const listen = screen.getByRole('button', { name: 'Listen on Spotify' });
-    expect(screen.queryByTitle(/Spotify player/)).not.toBeInTheDocument();
-
-    await user.click(listen);
     expect(screen.getByTitle('Spotify player: Invented Song')).toHaveAttribute(
       'src',
       `https://open.spotify.com/embed/track/${trackId}`
@@ -66,6 +63,10 @@ describe('SongReader Spotify player', () => {
     expect(listen).toHaveAttribute('aria-pressed', 'true');
 
     await user.click(listen);
+    expect(screen.queryByTitle(/Spotify player/)).not.toBeInTheDocument();
+
+    unmount();
+    renderWithTrack();
     expect(screen.queryByTitle(/Spotify player/)).not.toBeInTheDocument();
   });
 

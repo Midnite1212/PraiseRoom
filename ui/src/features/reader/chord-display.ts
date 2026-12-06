@@ -41,6 +41,10 @@ export type ChordChart = (typeof CHORD_CHART)[number];
 
 export const useChordChart = createStoredChoice('chord-chart', CHORD_CHART, 'on').use;
 
+export const SPOTIFY_PLAYER = ['off', 'on'] as const;
+
+export const useSpotifyPlayer = createStoredChoice('spotify-player', SPOTIFY_PLAYER, 'on').use;
+
 // 'once' shows each distinct section the first time it appears, in both views; 'all' keeps the song's flow.
 export const SECTION_REPEATS = ['once', 'all'] as const;
 export type SectionRepeats = (typeof SECTION_REPEATS)[number];

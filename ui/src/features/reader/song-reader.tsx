@@ -1,5 +1,5 @@
 import { Check, FileText, Headphone } from 'pixelarticons/react';
-import { type ReactNode, useState } from 'react';
+import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { Tag } from '@/components/primitives/tag';
@@ -20,6 +20,7 @@ import {
   useColourChords,
   useReaderMode,
   useSectionRepeats,
+  useSpotifyPlayer,
 } from './chord-display';
 import { KeyPicker } from './key-picker';
 import { useLyricsColumns } from './lyrics-columns';
@@ -77,8 +78,8 @@ export function SongReader({
   const sectionRepeats = repeats ?? savedRepeats;
   const [chartChoice, setChartChoice] = useChordChart();
   const trackId = song.spotifyTrackId ?? null;
-  const [listeningTo, setListeningTo] = useState<string | null>(null);
-  const isListening = trackId !== null && listeningTo === trackId;
+  const [player, setPlayer] = useSpotifyPlayer();
+  const isListening = trackId !== null && player === 'on';
   const chords =
     chordChart && mode === 'chords'
       ? chartChords(
@@ -121,7 +122,7 @@ export function SongReader({
                 aria-pressed={isListening}
                 aria-label={t('reader.listen')}
                 title={t('reader.listen')}
-                onClick={() => setListeningTo(isListening ? null : trackId)}
+                onClick={() => setPlayer(isListening ? 'off' : 'on')}
               >
                 <Headphone />
               </Button>
