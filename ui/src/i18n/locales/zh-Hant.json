@@ -347,6 +347,8 @@
     "next": "下一首",
     "emptySetlist": "此歌單暫時沒有歌曲。",
     "noLyrics": "此歌曲暫時沒有歌詞。",
+    "listen": "在 Spotify 聆聽",
+    "spotifyPlayer": "Spotify 播放器：{{title}}",
     "info": {
       "title": "歌曲資料",
       "artist": "作者",
@@ -673,7 +675,8 @@
       "time": "拍號",
       "themes": "主題",
       "code": "編號",
-      "credits": "版權資料"
+      "credits": "版權資料",
+      "spotify": "Spotify"
     },
     "keyTitle": "原調",
     "keyAutoHint": "會跟隨第一個和弦，直到你自己選擇。",
@@ -684,6 +687,10 @@
     "added": "已填寫",
     "creditsHint": "作者、年份與版權說明，會顯示在歌曲資料中。",
     "creditsPlaceholder": "詞 1779 年，曲「New Britain」1829 年。",
+    "spotifyLabel": "Spotify 歌曲連結",
+    "spotifyHint": "貼上歌曲的 Spotify 連結，讓大家看譜時可以聽原曲。",
+    "spotifyPlaceholder": "https://open.spotify.com/track/…",
+    "spotifyInvalid": "這不是 Spotify 歌曲連結。請在 Spotify 選擇「分享」，再選「複製歌曲連結」。",
     "hintTap": "點一個字，在上面放和弦。和弦選單跟隨 {{key}} 調。",
     "hintClick": "按一個字，在上面放和弦。和弦選單跟隨 {{key}} 調。",
     "hintEmpty": "先新增一個段落，或切換到「文字」貼上整份譜。",

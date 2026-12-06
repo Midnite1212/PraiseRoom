@@ -7,6 +7,7 @@ import { EditorChip } from '@/components/editor/editor-chips';
 import { FilterToggle } from '@/components/page/filter-sheet';
 import { TempoMeter } from '@/components/primitives/tempo-meter';
 import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
 import { PopoverClose } from '@/components/ui/popover';
 import { Textarea } from '@/components/ui/textarea';
 import { keyLabel, type MusicKey } from '@/features/chords/theory';
@@ -15,7 +16,7 @@ import { cn } from '@/lib/utils';
 
 import { TEMPO_LABEL_KEYS, TEMPO_OPTIONS, songThemesQueryOptions } from './api';
 import { KEY_OPTIONS, keyOptionValue } from './key-options';
-import { CREDITS_MAX_LENGTH, sameKey } from './song-draft';
+import { CREDITS_MAX_LENGTH, sameKey, spotifyTrackId } from './song-draft';
 
 function ChipHead({ title, hint }: { title: string; hint?: string }) {
   return (
@@ -215,6 +216,42 @@ export function CreditsSettingChip({ value, onChange, onBlur }: CreditsChipProps
         onChange={(event) => onChange(event.target.value)}
         onBlur={onBlur}
       />
+      <div className="flex justify-end">
+        <PopoverClose asChild>
+          <Button type="button">{t('editor.frame.done')}</Button>
+        </PopoverClose>
+      </div>
+    </EditorChip>
+  );
+}
+
+type SpotifyChipProps = { value: string; onChange: (link: string) => void; onBlur: () => void };
+
+export function SpotifySettingChip({ value, onChange, onBlur }: SpotifyChipProps) {
+  const { t } = useTranslation();
+  const isValid = spotifyTrackId(value) !== null;
+  const isRefused = value.trim() !== '' && !isValid;
+  return (
+    <EditorChip
+      label={t('songEditor.chips.spotify')}
+      contentClassName="w-96 max-w-[calc(100vw-24px)]"
+      value={<span>{isValid ? t('songEditor.added') : t('songEditor.add')}</span>}
+    >
+      <ChipHead title={t('songEditor.chips.spotify')} hint={t('songEditor.spotifyHint')} />
+      <Input
+        value={value}
+        inputMode="url"
+        aria-label={t('songEditor.spotifyLabel')}
+        aria-invalid={isRefused}
+        placeholder={t('songEditor.spotifyPlaceholder')}
+        onChange={(event) => onChange(event.target.value)}
+        onBlur={onBlur}
+      />
+      {isRefused ? (
+        <p role="alert" className="text-destructive px-1 text-[0.8125rem]">
+          {t('songEditor.spotifyInvalid')}
+        </p>
+      ) : null}
       <div className="flex justify-end">
         <PopoverClose asChild>
           <Button type="button">{t('editor.frame.done')}</Button>

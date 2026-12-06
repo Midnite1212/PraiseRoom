@@ -36,6 +36,7 @@ export const SONG_FIELDS = [
   'year',
   'capo',
   'credits',
+  'spotifyTrackId',
   'code',
   'timeSignature',
   'simplifiedChordLyrics',
@@ -68,6 +69,7 @@ const REQUIRED_STRING_FIELDS = ['title', 'originalKey', 'artist', 'chordLyrics']
 const OPTIONAL_STRING_FIELDS = ['year', 'code', 'simplifiedChordLyrics'] as const;
 const STRING_ARRAY_FIELDS = ['tempo', 'recommendedKeys', 'timeSignature'] as const;
 const MAX_CAPO = 11;
+const SPOTIFY_TRACK_ID = /^[A-Za-z0-9]{22}$/;
 
 const toSongViewRecord = (row: SongRow): SongViewRecord => ({
   _id: row.id,
@@ -77,7 +79,12 @@ const toSongViewRecord = (row: SongRow): SongViewRecord => ({
   originalKey: row.originalKey,
   themes: row.themes,
   artist: row.artist,
-  ...presentFields({ year: row.year, credits: row.credits, code: row.code }),
+  ...presentFields({
+    year: row.year,
+    credits: row.credits,
+    spotifyTrackId: row.spotifyTrackId,
+    code: row.code,
+  }),
   ...(row.capo === null ? {} : { capo: row.capo }),
   timeSignature: row.timeSignature,
   isVerified: row.isVerified,
@@ -111,6 +118,12 @@ export const toSongValues = (fields: SongFields): SongValues => {
   }
   if (has(fields, 'credits')) {
     values.credits = castBoundedText('credits', fields.credits, SONG_CREDITS_MAX_LENGTH);
+  }
+  if (has(fields, 'spotifyTrackId')) {
+    const trackId = castOptionalString('spotifyTrackId', fields.spotifyTrackId) || null;
+    if (trackId !== null && !SPOTIFY_TRACK_ID.test(trackId))
+      throw new InvalidInputError('spotifyTrackId');
+    values.spotifyTrackId = trackId;
   }
   if (has(fields, 'themes')) {
     const themes = castStringArray('themes', fields.themes, { itemsRequired: true });

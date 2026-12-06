@@ -348,6 +348,8 @@
     "next": "Next",
     "emptySetlist": "This setlist has no songs yet.",
     "noLyrics": "This song has no lyrics yet.",
+    "listen": "Listen on Spotify",
+    "spotifyPlayer": "Spotify player: {{title}}",
     "info": {
       "title": "About this song",
       "artist": "Artist",
@@ -673,7 +675,8 @@
       "time": "Time",
       "themes": "Themes",
       "code": "Code",
-      "credits": "Credits"
+      "credits": "Credits",
+      "spotify": "Spotify"
     },
     "keyTitle": "Original key",
     "keyAutoHint": "Set from the first chord until you choose one.",
@@ -684,6 +687,10 @@
     "added": "Added",
     "creditsHint": "Writers, years and the copyright line, shown in About this song.",
     "creditsPlaceholder": "Words 1779, music “New Britain” 1829.",
+    "spotifyLabel": "Spotify song link",
+    "spotifyHint": "Paste the song’s Spotify link so people can hear the original while they read.",
+    "spotifyPlaceholder": "https://open.spotify.com/track/…",
+    "spotifyInvalid": "That is not a Spotify song link. In Spotify, choose Share, then Copy Song Link.",
     "hintTap": "Tap a word to put a chord over it. The palette follows the key of {{key}}.",
     "hintClick": "Click a word to put a chord over it. The palette follows the key of {{key}}.",
     "hintEmpty": "Start with a section, or switch to Text to paste a whole chart.",

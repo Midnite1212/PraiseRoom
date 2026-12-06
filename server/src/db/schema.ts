@@ -105,6 +105,7 @@ export const songs = pgTable(
     year: text('year'),
     capo: smallint('capo'),
     credits: text('credits'),
+    spotifyTrackId: text('spotify_track_id'),
     code: text('code'),
     createdBy: text('created_by'),
     lastUpdatedBy: text('last_updated_by'),
@@ -124,6 +125,7 @@ export const songs = pgTable(
       'songs_credits_length',
       sql`char_length(${table.credits}) <= ${sql.raw(String(SONG_CREDITS_MAX_LENGTH))}`
     ),
+    check('songs_spotify_track_id_format', sql`${table.spotifyTrackId} ~ '^[A-Za-z0-9]{22}$'`),
     check(
       'songs_themes_known',
       sql`${table.themes} <@ array[${sql.join(SONG_THEMES.map(sqlLiteral), sql`, `)}]::text[]`

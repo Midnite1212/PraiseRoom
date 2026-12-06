@@ -14,6 +14,13 @@ export const UNKNOWN_ARTIST = 'Unknown';
 
 export const CREDITS_MAX_LENGTH = 500;
 
+const SPOTIFY_TRACK =
+  /^(?:https:\/\/open\.spotify\.com\/(?:intl-[a-z-]+\/)?track\/|spotify:track:)?([A-Za-z0-9]{22})(?:[?#].*)?$/;
+
+// The track id from a Spotify song link, a spotify:track: URI, or a bare id.
+export const spotifyTrackId = (link: string): string | null =>
+  SPOTIFY_TRACK.exec(link.trim())?.[1] ?? null;
+
 export const SECTION_TYPES = ['Verse', 'Chorus', 'Bridge', 'Tag'] as const;
 
 export type SectionType = (typeof SECTION_TYPES)[number];
@@ -32,6 +39,7 @@ export type SongDraft = {
   year: string | null;
   capo: number | null;
   credits: string;
+  spotifyLink: string;
   sections: DraftSection[];
 };
 
@@ -239,6 +247,7 @@ export const toDraft = (song: Song): SongDraft => {
     year: song.year ?? null,
     capo: song.capo ?? null,
     credits: song.credits ?? '',
+    spotifyLink: song.spotifyTrackId ? `https://open.spotify.com/track/${song.spotifyTrackId}` : '',
     sections,
   };
 };
@@ -255,6 +264,7 @@ export const toSongInput = (draft: SongDraft): SongInput => ({
   year: draft.year,
   capo: draft.capo,
   credits: draft.credits.trim() || null,
+  spotifyTrackId: spotifyTrackId(draft.spotifyLink),
 });
 
 // What the server needs before it accepts the song: a title and some lyrics.
