@@ -34,6 +34,7 @@ import {
   CodeSettingChip,
   CreditsSettingChip,
   KeySettingChip,
+  SpotifySettingChip,
   TempoSettingChip,
   ThemesSettingChip,
   TimeSettingChip,
@@ -184,6 +185,11 @@ export function SongEditor({ song, initialMode = 'song' }: { song: Song; initial
           <CreditsSettingChip
             value={draft.credits}
             onChange={(credits) => update({ ...draft, credits }, 'credits')}
+            onBlur={history.endCoalesce}
+          />
+          <SpotifySettingChip
+            value={draft.spotifyLink}
+            onChange={(spotifyLink) => update({ ...draft, spotifyLink }, 'spotifyLink')}
             onBlur={history.endCoalesce}
           />
         </>

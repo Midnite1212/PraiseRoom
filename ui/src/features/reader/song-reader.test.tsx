@@ -1,4 +1,5 @@
 import { render, screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it } from 'vitest';
 
 import { parseKey } from '@/features/chords/theory';
@@ -37,6 +38,40 @@ describe('SongReader note', () => {
   it('renders nothing extra for a song without a note', () => {
     const { container } = renderReader();
     expect(container.querySelector('header p')).toBeNull();
+  });
+});
+
+describe('SongReader Spotify player', () => {
+  const trackId = '4cOdK2wGLETKBW3PvgPWqT';
+  const renderWithTrack = () =>
+    render(
+      <SongReader
+        song={{ ...SONG, spotifyTrackId: trackId }}
+        playKey={parseKey('E')}
+        onPlayKeyChange={() => {}}
+      />
+    );
+
+  it('loads the Spotify embed only after Listen is pressed, and removes it when pressed again', async () => {
+    const user = userEvent.setup();
+    renderWithTrack();
+    const listen = screen.getByRole('button', { name: 'Listen on Spotify' });
+    expect(screen.queryByTitle(/Spotify player/)).not.toBeInTheDocument();
+
+    await user.click(listen);
+    expect(screen.getByTitle('Spotify player: Invented Song')).toHaveAttribute(
+      'src',
+      `https://open.spotify.com/embed/track/${trackId}`
+    );
+    expect(listen).toHaveAttribute('aria-pressed', 'true');
+
+    await user.click(listen);
+    expect(screen.queryByTitle(/Spotify player/)).not.toBeInTheDocument();
+  });
+
+  it('offers no Listen button for a song without a Spotify track', () => {
+    renderReader();
+    expect(screen.queryByRole('button', { name: 'Listen on Spotify' })).not.toBeInTheDocument();
   });
 });
 

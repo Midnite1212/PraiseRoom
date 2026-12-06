@@ -20,6 +20,7 @@ import {
   serializeLine,
   serializeSections,
   slotsOf,
+  spotifyTrackId,
   toDraft,
   toSongInput,
   withAutoKey,
@@ -220,6 +221,7 @@ describe('draft and song input', () => {
       year: '1999',
       capo: 2,
       credits: null,
+      spotifyTrackId: null,
     });
   });
 
@@ -229,6 +231,26 @@ describe('draft and song input', () => {
     expect(toSongInput({ ...draft, credits: '  Words 1779.\n' }).credits).toBe('Words 1779.');
     expect(toSongInput({ ...draft, credits: ' \n' }).credits).toBeNull();
     expect(toDraft(song).credits).toBe('');
+  });
+
+  it('reads the track id from a Spotify link, a URI or a bare id, and refuses anything else', () => {
+    const id = '4cOdK2wGLETKBW3PvgPWqT';
+    expect(spotifyTrackId(`https://open.spotify.com/track/${id}?si=abc123`)).toBe(id);
+    expect(spotifyTrackId(` https://open.spotify.com/intl-zh/track/${id} `)).toBe(id);
+    expect(spotifyTrackId(`spotify:track:${id}`)).toBe(id);
+    expect(spotifyTrackId(id)).toBe(id);
+    expect(spotifyTrackId(`https://open.spotify.com/album/${id}`)).toBeNull();
+    expect(spotifyTrackId(`https://example.com/track/${id}`)).toBeNull();
+    expect(spotifyTrackId('')).toBeNull();
+  });
+
+  it('keeps the saved Spotify song as a link in the draft and sends its id back', () => {
+    const id = '4cOdK2wGLETKBW3PvgPWqT';
+    const draft = toDraft({ ...song, spotifyTrackId: id });
+    expect(draft.spotifyLink).toBe(`https://open.spotify.com/track/${id}`);
+    expect(toSongInput(draft).spotifyTrackId).toBe(id);
+    expect(toSongInput({ ...draft, spotifyLink: 'not a link' }).spotifyTrackId).toBeNull();
+    expect(toDraft(song).spotifyLink).toBe('');
   });
 
   it('sends Unknown for a blank artist and null for a blank code', () => {

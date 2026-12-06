@@ -71,6 +71,13 @@
       "when": 1793958731499,
       "tag": "0009_daffy_longshot",
       "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1796557107045,
+      "tag": "0010_futuristic_bloodaxe",
+      "breakpoints": true
     }
   ]
 }

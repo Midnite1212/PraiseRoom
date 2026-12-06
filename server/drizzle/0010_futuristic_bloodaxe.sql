@@ -1,0 +1,2 @@
+ALTER TABLE "songs" ADD COLUMN "spotify_track_id" text;--> statement-breakpoint
+ALTER TABLE "songs" ADD CONSTRAINT "songs_spotify_track_id_format" CHECK ("songs"."spotify_track_id" ~ '^[A-Za-z0-9]{22}$');

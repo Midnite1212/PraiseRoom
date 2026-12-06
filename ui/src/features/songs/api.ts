@@ -254,6 +254,7 @@ export type SongInput = {
   year: string | null;
   capo: number | null;
   credits: string | null;
+  spotifyTrackId: string | null;
 };
 
 const updatedSongSchema = z.object({ _id: z.string() });

@@ -1,8 +1,9 @@
-import { Check, FileText } from 'pixelarticons/react';
-import type { ReactNode } from 'react';
+import { Check, FileText, Headphone } from 'pixelarticons/react';
+import { type ReactNode, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { Tag } from '@/components/primitives/tag';
+import { Button } from '@/components/ui/button';
 import { type MusicKey, parseKey } from '@/features/chords/theory';
 import { useIsWide } from '@/hooks/use-wide';
 import { cn } from '@/lib/utils';
@@ -75,6 +76,9 @@ export function SongReader({
   const titleId = pane === 'right' ? 'song-title-right' : 'song-title';
   const sectionRepeats = repeats ?? savedRepeats;
   const [chartChoice, setChartChoice] = useChordChart();
+  const trackId = song.spotifyTrackId ?? null;
+  const [listeningTo, setListeningTo] = useState<string | null>(null);
+  const isListening = trackId !== null && listeningTo === trackId;
   const chords =
     chordChart && mode === 'chords'
       ? chartChords(
@@ -109,6 +113,19 @@ export function SongReader({
           </h1>
           <span className="flex h-[1lh] flex-none items-center">
             <SongInfo song={song} />
+            {trackId ? (
+              <Button
+                variant="ghost"
+                size="icon"
+                className="text-ink-3 flex-none"
+                aria-pressed={isListening}
+                aria-label={t('reader.listen')}
+                title={t('reader.listen')}
+                onClick={() => setListeningTo(isListening ? null : trackId)}
+              >
+                <Headphone />
+              </Button>
+            ) : null}
           </span>
         </div>
         <div className="mt-2 flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
@@ -134,6 +151,16 @@ export function SongReader({
             <LyricsColumnsControl columns={lyricsColumns} onChange={setLyricsColumns} />
           </div>
         </div>
+        {isListening ? (
+          <iframe
+            title={t('reader.spotifyPlayer', { title: song.title })}
+            src={`https://open.spotify.com/embed/track/${trackId}`}
+            allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"
+            // oxlint-disable-next-line react/iframe-missing-sandbox -- Spotify is another origin and needs its scripts and its own cookies so a signed-in listener hears the whole song.
+            sandbox="allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox"
+            className="mt-3 block h-20 w-full max-w-xl rounded-xl"
+          />
+        ) : null}
         {mode === 'chords' && note !== '' ? (
           <p className="bg-fill-hover text-ink-2 mt-3 inline-flex items-center gap-2 rounded-xl py-1.5 pr-3 pl-2.5 text-[0.8125rem] font-semibold">
             <FileText className="text-chord size-icon flex-none" />

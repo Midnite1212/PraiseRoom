@@ -11,6 +11,7 @@ type SongRecord = RecordFields & {
   year?: string;
   capo?: number;
   credits?: string;
+  spotifyTrackId?: string;
   code?: string;
   createdBy?: string;
   lastUpdatedBy?: string;

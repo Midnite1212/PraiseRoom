@@ -94,6 +94,21 @@ describe('toSongValues capo', () => {
   });
 });
 
+describe('toSongValues spotifyTrackId', () => {
+  it('keeps a 22-character track id, stores empty as null, and refuses anything else', () => {
+    const trackId = '4cOdK2wGLETKBW3PvgPWqT';
+    assert.equal(toSongValues({ spotifyTrackId: trackId }).spotifyTrackId, trackId);
+    assert.equal(toSongValues({ spotifyTrackId: '' }).spotifyTrackId, null);
+    assert.equal(toSongValues({ spotifyTrackId: null }).spotifyTrackId, null);
+    assert.equal('spotifyTrackId' in toSongValues({ title: 'Song' }), false);
+    assert.throws(
+      () => toSongValues({ spotifyTrackId: `https://open.spotify.com/track/${trackId}` }),
+      InvalidInputError
+    );
+    assert.throws(() => toSongValues({ spotifyTrackId: `${trackId}"` }), InvalidInputError);
+  });
+});
+
 describe('toSongValues credits', () => {
   it('trims credits, stores empty as null, and leaves credits out when not sent', () => {
     assert.equal(
