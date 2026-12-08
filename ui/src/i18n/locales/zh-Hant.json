@@ -177,6 +177,14 @@
       "time": "拍號"
     },
     "library": "所有歌曲",
+    "searchIn": {
+      "label": "搜尋範圍",
+      "all": "全部",
+      "title": "歌名",
+      "artist": "作者",
+      "lyrics": "歌詞",
+      "code": "編號"
+    },
     "searchPhone": "搜尋 {{total}} 首歌曲",
     "searchWide": "以歌名、作者、歌詞或編號搜尋 {{total}} 首歌曲",
     "nextSet": "下一個歌單",

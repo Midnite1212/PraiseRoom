@@ -7,6 +7,7 @@ import { withUrlKey } from '@/lib/slug';
 
 import { keyFilterSpellings } from './key-options';
 import type { LetterFilter } from './song-groups';
+import type { SearchField } from './song-search';
 
 export const SONGS_PAGE_SIZE = 20;
 
@@ -54,6 +55,7 @@ export type SortDirection = (typeof SORT_DIRECTIONS)[number];
 
 export type SongSearch = {
   keyword: string;
+  fields?: readonly SearchField[];
   page: number;
   letter?: LetterFilter;
   sort?: SongSort;
@@ -68,6 +70,7 @@ export type SongListSearch = Omit<SongSearch, 'page'>;
 const songListQuery = (
   {
     keyword,
+    fields = [],
     letter,
     tempo = [],
     themes = [],
@@ -78,6 +81,7 @@ const songListQuery = (
   page: number
 ) => ({
   keyword: keyword || undefined,
+  in: fields,
   letter,
   page,
   limit: SONGS_PAGE_SIZE,
@@ -95,6 +99,7 @@ export const songSearchQueryOptions = ({ page, ...search }: SongSearch) =>
       'search',
       {
         keyword: search.keyword,
+        fields: search.fields ?? [],
         letter: search.letter ?? null,
         page,
         tempo: search.tempo ?? [],
@@ -119,6 +124,7 @@ export const songListInfiniteQueryOptions = (search: SongListSearch) =>
       'list',
       {
         keyword: search.keyword,
+        fields: search.fields ?? [],
         letter: search.letter ?? null,
         tempo: search.tempo ?? [],
         themes: search.themes ?? [],

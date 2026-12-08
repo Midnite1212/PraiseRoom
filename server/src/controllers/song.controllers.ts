@@ -1,7 +1,13 @@
 import { Request, RequestHandler, Response } from 'express';
 
 import { hasNulCharacter } from '../db/cast';
-import { SONG_FIELDS, SongSortField, songRepository } from '../db/repositories/song.repository';
+import {
+  SEARCH_FIELDS,
+  SONG_FIELDS,
+  SearchField,
+  SongSortField,
+  songRepository,
+} from '../db/repositories/song.repository';
 import { MUSIC_KEYS, SONG_THEMES } from '../db/schema';
 import { AuthenticatedRequest } from '../policies/permissionMiddleware';
 import { hasAdminPowers, sendForbidden } from '../utils/authorization';
@@ -34,6 +40,14 @@ const isMusicKey = (value: string): boolean => MUSIC_KEYS.some((key) => key === 
 const toKeyArray = (value: unknown): string[] | null => {
   const keys = toSearchArray(value);
   return keys?.every(isMusicKey) ? keys : null;
+};
+
+const isSearchField = (value: string): value is SearchField =>
+  SEARCH_FIELDS.some((field) => field === value);
+
+const toSearchFields = (value: unknown): SearchField[] | null => {
+  const fields = toSearchArray(value);
+  return fields?.every(isSearchField) ? fields : null;
 };
 
 const SORT_FIELDS: readonly SongSortField[] = ['code', 'key', 'tempo', 'recent', 'verified'];
@@ -104,6 +118,7 @@ const getSong: RequestHandler = async (req: Request, res: Response): Promise<voi
 
 const searchSongs: RequestHandler = async (req: Request, res: Response): Promise<void> => {
   const { keyword, code, letter, tempo, themes, keys, sortBy, order, page, limit } = req.query;
+  const fields = toSearchFields(req.query.in);
 
   const tempoArray = toSearchArray(tempo);
   const themesArray = toSearchArray(themes);
@@ -111,6 +126,7 @@ const searchSongs: RequestHandler = async (req: Request, res: Response): Promise
   if (
     (keyword !== undefined && !isSearchString(keyword)) ||
     (code !== undefined && !isSearchString(code)) ||
+    fields === null ||
     (letter !== undefined && letter !== '' && !isLetterFilter(letter)) ||
     tempoArray === null ||
     themesArray === null ||
@@ -127,6 +143,7 @@ const searchSongs: RequestHandler = async (req: Request, res: Response): Promise
   try {
     const { songs, totalCount } = await songRepository.search({
       keyword: isSearchString(keyword) ? keyword : '',
+      fields,
       code: isSearchString(code) ? code : '',
       letter: isLetterFilter(letter) ? letter : '',
       tempo: tempoArray,

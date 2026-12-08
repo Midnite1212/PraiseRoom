@@ -9,6 +9,7 @@ import { SongSearch, containsPattern, searchCondition, toSongValues } from './so
 
 const NO_FILTERS: SongSearch = {
   keyword: '',
+  fields: [],
   code: '',
   letter: '',
   tempo: [],
@@ -33,18 +34,27 @@ describe('searchCondition', () => {
     assert.deepEqual(params, [false]);
   });
 
-  it('matches the keyword against title, artist, and lyrics with the chords stripped', () => {
+  it('matches the keyword against title, artist, lyrics with the chords stripped, and code', () => {
     const { sql, params } = compile({ keyword: '50%_off' });
     assert.match(sql, /"songs"."title" ilike \$2/);
     assert.match(sql, /"songs"."artist" ilike \$3/);
     assert.match(sql, /regexp_replace\("songs"."chord_lyrics", \$4, '', 'g'\) ilike \$5/);
+    assert.match(sql, /"songs"."code" ilike \$6/);
     assert.deepEqual(params, [
       false,
       '%50\\%\\_off%',
       '%50\\%\\_off%',
       String.raw`\[[^\]]*\]`,
       '%50\\%\\_off%',
+      '%50\\%\\_off%',
     ]);
+  });
+
+  it('matches the keyword only in the chosen fields', () => {
+    const { sql, params } = compile({ keyword: 'praise', fields: ['title', 'artist'] });
+    assert.match(sql, /"songs"."title" ilike \$2 or "songs"."artist" ilike \$3/);
+    assert.doesNotMatch(sql, /chord_lyrics|"code"/);
+    assert.deepEqual(params, [false, '%praise%', '%praise%']);
   });
 
   it('keeps the keyword and code in one OR group', () => {
