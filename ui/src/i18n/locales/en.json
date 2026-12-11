@@ -177,6 +177,14 @@
       "time": "Time"
     },
     "library": "All songs",
+    "searchIn": {
+      "label": "Search in",
+      "all": "All",
+      "title": "Title",
+      "artist": "Artist",
+      "lyrics": "Lyrics",
+      "code": "Code"
+    },
     "searchPhone": "Search {{total}} songs",
     "searchWide": "Search {{total}} songs by title, artist, lyrics or code",
     "nextSet": "Next set",

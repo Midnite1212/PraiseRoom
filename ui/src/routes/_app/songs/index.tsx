@@ -34,11 +34,12 @@ import {
 import { KEY_FILTER_OPTIONS, tonicOf } from '@/features/songs/key-options';
 import { LetterFilter } from '@/features/songs/letter-filter';
 import { nextSetSongIds } from '@/features/songs/next-set';
+import { SearchFields } from '@/features/songs/search-fields';
 import { type SongFilterValues, SongFilterSheet } from '@/features/songs/song-filter-sheet';
 import { LETTER_FILTERS } from '@/features/songs/song-groups';
 import { SongPreview } from '@/features/songs/song-preview';
 import { SongRows } from '@/features/songs/song-rows';
-import { MAX_KEYWORD_LENGTH, toSearchKeyword } from '@/features/songs/song-search';
+import { MAX_KEYWORD_LENGTH, SEARCH_FIELDS, toSearchKeyword } from '@/features/songs/song-search';
 import { SongsTable } from '@/features/songs/songs-table';
 import { useDebouncedValue } from '@/hooks/use-debounced-value';
 import { useNearEnd } from '@/hooks/use-near-end';
@@ -47,6 +48,7 @@ import { cn } from '@/lib/utils';
 
 const songsSearchSchema = z.object({
   q: z.string().default('').catch(''),
+  in: z.array(z.enum(SEARCH_FIELDS)).default([]).catch([]),
   letter: z.enum(LETTER_FILTERS).optional().catch(undefined),
   tempo: z.array(z.string()).default([]).catch([]),
   themes: z.array(z.string()).default([]).catch([]),
@@ -59,8 +61,9 @@ const songsSearchSchema = z.object({
 
 export const Route = createFileRoute('/_app/songs/')({
   validateSearch: songsSearchSchema,
-  loaderDeps: ({ search: { q, letter, tempo, themes, keys, sort, dir } }) => ({
+  loaderDeps: ({ search: { q, in: fields, letter, tempo, themes, keys, sort, dir } }) => ({
     q,
+    fields,
     letter,
     tempo,
     themes,
@@ -72,6 +75,7 @@ export const Route = createFileRoute('/_app/songs/')({
     await context.queryClient.ensureInfiniteQueryData(
       songListInfiniteQueryOptions({
         keyword: deps.q,
+        fields: deps.fields,
         letter: deps.letter,
         tempo: deps.tempo,
         themes: deps.themes,
@@ -94,7 +98,7 @@ function SongsPage() {
   const { session } = Route.useRouteContext();
   const { now } = Route.useLoaderData();
   const search = Route.useSearch();
-  const { q, letter, tempo, themes, keys, web, sort, dir, song: selectedId } = search;
+  const { q, in: fields, letter, tempo, themes, keys, web, sort, dir, song: selectedId } = search;
   const navigate = Route.useNavigate();
   const isWide = useIsWide();
   const searchInput = useRef<HTMLInputElement>(null);
@@ -104,7 +108,16 @@ function SongsPage() {
   const songImport = useSongImport();
   const { data, isError, isFetching, isFetchingNextPage, hasNextPage, fetchNextPage } =
     useInfiniteQuery({
-      ...songListInfiniteQueryOptions({ keyword: q, letter, tempo, themes, keys, sort, dir }),
+      ...songListInfiniteQueryOptions({
+        keyword: q,
+        fields,
+        letter,
+        tempo,
+        themes,
+        keys,
+        sort,
+        dir,
+      }),
       placeholderData: keepPreviousData,
     });
   const endRef = useRef<HTMLDivElement>(null);
@@ -261,6 +274,9 @@ function SongsPage() {
             filterCount={activeFilters.length}
             onFilter={() => setIsFilterOpen(true)}
           />
+          {text === '' ? null : (
+            <SearchFields value={fields} onChange={(next) => setSearch({ in: next })} />
+          )}
           <LetterFilter value={letter} onChange={(next) => setSearch({ letter: next })} />
           <FilterChips filters={activeFilters} />
 

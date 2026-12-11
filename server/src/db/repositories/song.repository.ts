@@ -49,8 +49,13 @@ export type SongField = (typeof SONG_FIELDS)[number];
 export type SongFields = Partial<Record<SongField, unknown>>;
 export type SongSortField = 'title' | 'code' | 'key' | 'tempo' | 'recent' | 'verified';
 
+export const SEARCH_FIELDS = ['title', 'artist', 'lyrics', 'code'] as const;
+export type SearchField = (typeof SEARCH_FIELDS)[number];
+
 export type SongSearch = {
   keyword: string;
+  // Where the keyword is matched; empty means every field.
+  fields: readonly SearchField[];
   code: string;
   letter: string;
   tempo: string[];
@@ -151,8 +156,16 @@ const letterCondition = (letter: string): SQL =>
     ? sql`${songs.title} !~* ${String.raw`^\s*[a-z]`}`
     : sql`${songs.title} ~* ${String.raw`^\s*${letter}`}`;
 
+const KEYWORD_TARGETS = {
+  title: songs.title,
+  artist: songs.artist,
+  lyrics: plainLyrics,
+  code: songs.code,
+};
+
 export const searchCondition = ({
   keyword,
+  fields,
   code,
   letter,
   tempo,
@@ -163,11 +176,8 @@ export const searchCondition = ({
   const textMatches: SQL[] = [];
   if (keyword) {
     const pattern = containsPattern(keyword);
-    textMatches.push(
-      ilike(songs.title, pattern),
-      ilike(songs.artist, pattern),
-      ilike(plainLyrics, pattern)
-    );
+    const searched = fields.length > 0 ? fields : SEARCH_FIELDS;
+    textMatches.push(...searched.map((field) => ilike(KEYWORD_TARGETS[field], pattern)));
   }
   if (code) textMatches.push(ilike(songs.code, containsPattern(code)));
   if (textMatches.length > 0) conditions.push(or(...textMatches));

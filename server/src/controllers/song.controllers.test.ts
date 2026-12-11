@@ -164,6 +164,22 @@ describe('song controllers', () => {
       assert.equal(search.mock.callCount(), 0);
     });
 
+    it('passes the fields to search in, all of them by default, and rejects unknown ones', async () => {
+      const search = stubSearch();
+      await call(searchSongs, { query: { keyword: 'praise' } });
+      await call(searchSongs, { query: { keyword: 'praise', in: 'title' } });
+      await call(searchSongs, { query: { keyword: 'praise', in: ['title', 'artist'] } });
+      assert.deepEqual(
+        search.mock.calls.map((c) => c.arguments[0]?.fields),
+        [[], ['title'], ['title', 'artist']]
+      );
+      for (const fields of ['chordLyrics', ['title', 'bogus'], { $ne: '' }]) {
+        const res = await call(searchSongs, { query: { keyword: 'praise', in: fields } });
+        assert.equal(res.statusCode, 400, JSON.stringify(fields));
+      }
+      assert.equal(search.mock.callCount(), 3);
+    });
+
     it('rejects tempo and themes that are not strings or string arrays', async () => {
       const search = stubSearch();
       for (const query of [
@@ -223,6 +239,7 @@ describe('song controllers', () => {
       const res = await call(searchSongs, { query: { keyword: '', tempo: '', themes: '' } });
       assert.deepEqual(searchArgs(search), {
         code: '',
+        fields: [],
         keyword: '',
         letter: '',
         limit: 20,
@@ -244,6 +261,7 @@ describe('song controllers', () => {
       });
       assert.deepEqual(searchArgs(search), {
         code: 'S(1)',
+        fields: [],
         keyword: 'a.b*%_',
         letter: '',
         limit: 20,
